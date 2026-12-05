@@ -5,6 +5,8 @@ report_is_empty <- tidypptsdd:::report_is_empty
 save_report <- tidypptsdd:::save_report
 wait_for_browser_csv <- tidypptsdd:::wait_for_browser_csv
 scheduled_download_script <- tidypptsdd:::scheduled_download_script
+find_csv_report_link <- tidypptsdd:::find_csv_report_link
+csv_report_xpath <- tidypptsdd:::csv_report_xpath
 
 expect_error <- function(expr, message) {
   result <- tryCatch(force(expr), error = identity)
@@ -131,6 +133,8 @@ local({
     if (browser == "chrome") {
       stopifnot(any(vapply(calls, function(call) endsWith(call$route, "/execute/sync"), logical(1))))
     }
+    stopifnot(csv_report_xpath %in% elements,
+              !any(grepl("ol/li[1]", elements, fixed = TRUE)))
     unlink(report)
   }
 
@@ -142,4 +146,34 @@ local({
   scheduled <- new.env()
   eval(expressions[[1L]], envir = scheduled)
   stopifnot(identical(scheduled$arg_list$browser, "edge"))
+})
+
+local({
+  # The CSV report is found by its menu text; csv_position is only a fallback.
+  lookups <- character()
+  fake_driver <- function(text_found) list(findElement = function(using, value) {
+    lookups <<- c(lookups, value)
+    if (identical(value, csv_report_xpath) && !text_found) stop("no such element")
+    list(xpath = value)
+  })
+  stopifnot(grepl("\u4e0b\u8f7dCSV\u6570\u636e", csv_report_xpath, fixed = TRUE))
+
+  stopifnot(identical(find_csv_report_link(fake_driver(TRUE))$xpath, csv_report_xpath))
+  stopifnot(identical(find_csv_report_link(fake_driver(TRUE), "3")$xpath, csv_report_xpath))
+
+  lookups <- character()
+  link <- find_csv_report_link(fake_driver(FALSE), "3")
+  stopifnot(grepl("/ol/li[3]/a", link$xpath, fixed = TRUE), length(lookups) == 2L)
+
+  expect_error(find_csv_report_link(fake_driver(FALSE)), "Set csv_position")
+
+  path <- tempfile()
+  on.exit(unlink(path, recursive = TRUE))
+  args <- list(url = "https://example.invalid", username = "tester",
+               password_env = "NEDAP_PASSWORD", location = "606", download_path = path)
+  scheduled <- new.env()
+  eval(parse(text = scheduled_download_script("download_csv_auto", args))[[1L]], envir = scheduled)
+  stopifnot(is.null(scheduled$arg_list$csv_position))
+  args$csv_position <- "x"
+  expect_error(scheduled_download_script("download_csv_auto", args), "csv_position must contain")
 })

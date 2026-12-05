@@ -95,7 +95,7 @@ get_csv_auto(
 
 ## 四、使用 Chrome 或 Edge 下载
 
-先启动所选浏览器的 WebDriver，再通过 `csv_position` 指定 CSV 报表在网页列表中的位置。示例使用第 1 项，请根据实际页面调整。
+先启动所选浏览器的 WebDriver。函数会按文字自动找到报表菜单中的“下载CSV数据”，不同测定站的菜单顺序不同也无需设置位置。若某个站点的菜单文字不同导致找不到，可再用 `csv_position` 指定它在菜单中的位置（如第 1 项填 `"1"`）作为备用。
 
 ```r
 driver_dir <- "C:/webdriver"
@@ -103,7 +103,6 @@ connect_to_browser(dest_dir = driver_dir)
 
 download_csv_auto(
   url = url, username = username, password = password,
-  csv_position = "1",
   location = c("606", "608"),
   date = "2024-02-18",
   download_path = download_path
@@ -117,7 +116,6 @@ connect_to_browser(dest_dir = driver_dir, browser = "edge")
 
 download_csv_auto(
   url = url, username = username, password = password,
-  csv_position = "1",
   location = c("606", "608"),
   date = "2024-02-18",
   download_path = download_path,
@@ -149,7 +147,7 @@ get_csv_schedule(
 )
 ```
 
-若需通过浏览器定时下载，改用 `download_csv_schedule()`，并将参数列表设为 `c(task_args, list(csv_position = "1"))`。使用 Edge 时，将列表设为 `c(task_args, list(csv_position = "1", browser = "edge"))`。任务运行时，所选浏览器的 WebDriver 服务需要已启动。
+若需通过浏览器定时下载，改用 `download_csv_schedule()`，参数列表可直接使用 `task_args`，如需备用位置可加上 `csv_position`。使用 Edge 时，将列表设为 `c(task_args, list(browser = "edge"))`。任务运行时，所选浏览器的 WebDriver 服务需要已启动。
 
 - **密码**由任务执行账户在运行时读取。`password_env` 填变量名。可在该账户的 `.Renviron` 中配置，或为该账户设置 Windows 环境变量。
 - **验证**可在 Windows 任务计划程序里手动运行一次，查看输出目录和 `C:/Temp/tidypptsdd/` 下对应的 `.log` 文件。
@@ -167,7 +165,7 @@ get_csv_schedule(
 | --- | --- |
 | 登录失败或返回非 CSV 报表 | 确认站点根地址、账号和报表权限。可先在浏览器中登录并手动导出同一份报表。 |
 | CSV 被归到 `EmptyCSVs` | 检查对应站点和日期在 Nedap 网页中是否有数据。 |
-| 浏览器下载超时 | 检查所选浏览器、对应的 WebDriver 服务，以及 `csv_position` 对应的报表。 |
+| 浏览器下载超时 | 检查所选浏览器、对应的 WebDriver 服务，以及报表菜单中是否有“下载CSV数据”。菜单文字不同时，用 `csv_position` 指定位置。 |
 | 手动下载成功，定时任务失败 | 检查任务执行账户能否读取密码变量、写入输出目录，并查看任务日志。 |
 
 [函数参考](https://tony2015116.github.io/tidypptsdd/reference/) · [更新记录](https://tony2015116.github.io/tidypptsdd/news/index.html) · [许可证](LICENSE.md) · [反馈问题](https://github.com/tony2015116/tidypptsdd/issues)

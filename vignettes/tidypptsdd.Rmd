@@ -101,8 +101,10 @@ get_csv_auto(
 
 ## Download through Chrome or Edge
 
-Start the WebDriver service for the browser, then give the position of the
-CSV report in the website's report list with `csv_position`.
+Start the WebDriver service for the browser. The function finds the
+"下载CSV数据" (Download CSV data) report in the menu by its text, so it works
+whatever the report's position on each station. If a station's menu uses
+different text, give the report's position with `csv_position` as a fallback.
 
 ```{r}
 driver_dir <- "C:/webdriver"
@@ -110,7 +112,6 @@ connect_to_browser(dest_dir = driver_dir)
 
 download_csv_auto(
   url = url, username = username, password = password,
-  csv_position = "1",
   location = c("606", "608"),
   date = "2024-02-18",
   download_path = download_path
@@ -149,9 +150,8 @@ get_csv_schedule(
 
 - The task reads the password from the environment variable named in
   `password_env` when it runs, so set it for the account that runs the task.
-- For browser downloads use `download_csv_schedule()` with
-  `c(task_args, list(csv_position = "1"))`, and add `browser = "edge"` for
-  Edge. The WebDriver service must be running.
+- For browser downloads use `download_csv_schedule()` with `task_args`, and
+  add `browser = "edge"` for Edge. The WebDriver service must be running.
 - Logs are written to `C:/Temp/tidypptsdd/`. Delete the task with
   `taskscheduleR::taskscheduler_delete("nedap_csv_daily")`.
 
@@ -166,5 +166,5 @@ names contain the report date and the download date, for example
 |---|---|
 | Login fails or the response is not a CSV | The root URL, the account and its report permissions. Export the same report by hand in a browser. |
 | Reports land in `EmptyCSVs` | Whether the station has data for that day on the website. |
-| Browser downloads time out | The browser, its WebDriver service, and the report at `csv_position`. |
+| Browser downloads time out | The browser, its WebDriver service, and whether the report menu has "下载CSV数据". Set `csv_position` if its text differs. |
 | Works by hand, fails as a task | Whether the task account can read the password variable and write to the folder; the task log. |
