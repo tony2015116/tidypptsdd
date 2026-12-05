@@ -68,10 +68,9 @@ schedule_nedap_download <- function(downloader, taskname, schedule, starttime, s
 
 scheduled_download_script <- function(downloader, args) {
   required <- c("url", "username", "location", "download_path")
-  if (downloader == "download_csv_auto") required <- c(required, "csv_position")
   optional <- c("password", "password_env")
   if (downloader == "get_csv_auto") optional <- c(optional, "show_message")
-  if (downloader == "download_csv_auto") optional <- c(optional, "browser")
+  if (downloader == "download_csv_auto") optional <- c(optional, "csv_position", "browser")
 
   if (!is.list(args) || !all(required %in% names(args)) || anyDuplicated(names(args)) ||
       length(setdiff(names(args), c(required, optional))) ||
@@ -97,7 +96,9 @@ scheduled_download_script <- function(downloader, args) {
   validate_text(args[["username"]], "username")
   validate_locations(args[["location"]])
   if (downloader == "download_csv_auto") {
-    validate_locations(args[["csv_position"]], "csv_position", scalar = TRUE)
+    if ("csv_position" %in% names(args)) {
+      validate_locations(args[["csv_position"]], "csv_position", scalar = TRUE)
+    }
     if ("browser" %in% names(args)) {
       args[["browser"]] <- match.arg(args[["browser"]], c("chrome", "edge"))
     }

@@ -1,3 +1,10 @@
+# tidypptsdd (development version)
+
+* `download_csv_auto()` finds the "下载CSV数据" report in the menu by its
+  text, so `csv_position` is no longer required. `csv_position` is now
+  optional and is used only when the menu item cannot be found by its text.
+  `download_csv_schedule()` no longer requires `csv_position` either.
+
 # tidypptsdd 0.1.8
 
 * Renamed the package from `pptsdd` to `tidypptsdd`. Function names and

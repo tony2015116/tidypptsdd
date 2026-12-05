@@ -42,7 +42,6 @@ download_csv_schedule(taskname = "ppt_csv_download",
                                           username = Sys.getenv("username"),
                                           password_env = "password",
                                           location = c("606","607"),
-                                          csv_position = "1",
                                           download_path = "C:/Users/Dell/Downloads/download_temp"))
 # Delete download task
 taskscheduleR::taskscheduler_delete("ppt_csv_download")

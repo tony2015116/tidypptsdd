@@ -8,7 +8,7 @@ download_csv_auto(
   url,
   username,
   password,
-  csv_position,
+  csv_position = NULL,
   location,
   date,
   download_path,
@@ -22,7 +22,9 @@ download_csv_auto(
 
 \item{password}{The password of pig performance test station website.}
 
-\item{csv_position}{The position of the CSV report in the browser menu, as a numeric string.}
+\item{csv_position}{Optional. The position of the CSV report in the browser menu, as a numeric string.
+By default the "下载CSV数据" menu item is found by its text, so the position is not needed.
+When given, it is used only if the menu item cannot be found by its text.}
 
 \item{location}{Numeric value in string format.}
 
@@ -45,7 +47,6 @@ connect_to_browser(dest_dir = "C:/Users/Dell/Desktop/test")
 download_csv_auto(url = Sys.getenv("url"), 
                   username = Sys.getenv("username"), 
                   password = Sys.getenv("password"),
-                  csv_position = "1",
                   location = c("606","607"), 
                   date = c("2024-02-18","2024-02-19"), 
                   download_path = "C:/Users/Dell/Downloads/download_rename")
