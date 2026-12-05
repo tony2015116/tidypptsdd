@@ -7,6 +7,7 @@ wait_for_browser_csv <- tidypptsdd:::wait_for_browser_csv
 scheduled_download_script <- tidypptsdd:::scheduled_download_script
 find_csv_report_link <- tidypptsdd:::find_csv_report_link
 csv_report_xpath <- tidypptsdd:::csv_report_xpath
+csv_report_xpaths <- tidypptsdd:::csv_report_xpaths
 
 expect_error <- function(expr, message) {
   result <- tryCatch(force(expr), error = identity)
@@ -39,6 +40,11 @@ local({
   stopifnot(file.rename(partial, finished))
   expect_error(wait_for_browser_csv(staging, "607", timeout = 0), "unexpected or ambiguous")
   stopifnot(identical(wait_for_browser_csv(staging, "606", timeout = 0), finished))
+  # The 区域 report may name its file without the station.
+  unnamed <- file.path(staging, "LocationCsvData_2024-03-01_report.csv")
+  stopifnot(file.rename(finished, unnamed))
+  stopifnot(identical(wait_for_browser_csv(staging, "607", timeout = 0), unnamed))
+  stopifnot(file.rename(unnamed, finished))
   stopifnot(identical(save_report(finished, path, "606", date, download_date = "2024-03-01"), FALSE))
 
   name <- "location606_2024-02-29data_2024-03-01download.csv"
@@ -153,7 +159,7 @@ local({
   lookups <- character()
   fake_driver <- function(text_found) list(findElement = function(using, value) {
     lookups <<- c(lookups, value)
-    if (identical(value, csv_report_xpath) && !text_found) stop("no such element")
+    if (value %in% csv_report_xpaths && !text_found) stop("no such element")
     list(xpath = value)
   })
   stopifnot(grepl("\u4e0b\u8f7dCSV\u6570\u636e", csv_report_xpath, fixed = TRUE))
@@ -163,7 +169,23 @@ local({
 
   lookups <- character()
   link <- find_csv_report_link(fake_driver(FALSE), "3")
-  stopifnot(grepl("/ol/li[3]/a", link$xpath, fixed = TRUE), length(lookups) == 2L)
+  stopifnot(grepl("/ol/li[3]/a", link$xpath, fixed = TRUE),
+            length(lookups) == length(csv_report_xpaths) + 1L)
+
+  # A site with "下载动物CSV数据" and "下载区域CSV数据": the 区域 report is used,
+  # and the item that worked is tried first next time.
+  location_xpath <- csv_report_xpaths[[2L]]
+  stopifnot(grepl("\u4e0b\u8f7d\u533a\u57dfCSV\u6570\u636e", location_xpath, fixed = TRUE))
+  location_site <- list(findElement = function(using, value) {
+    lookups <<- c(lookups, value)
+    if (!identical(value, location_xpath)) stop("no such element")
+    list(xpath = value)
+  })
+  link <- find_csv_report_link(location_site)
+  stopifnot(identical(attr(link, "xpath"), location_xpath))
+  lookups <- character()
+  find_csv_report_link(location_site, first = location_xpath)
+  stopifnot(identical(lookups, location_xpath))
 
   expect_error(find_csv_report_link(fake_driver(FALSE)), "Set csv_position")
 

@@ -109,7 +109,8 @@ This first section shows:
 #' @param password The password of pig performance test station website.
 #' @param csv_position Optional. The position of the CSV report in the browser menu, as a numeric string.
 #'   By default the "下载CSV数据" menu item is found by its text, so the position is not needed.
-#'   When given, it is used only if the menu item cannot be found by its text.
+#'   Sites whose menu has "下载动物CSV数据" and "下载区域CSV数据" instead use "下载区域CSV数据".
+#'   When given, it is used only if neither menu item can be found by its text.
 #' @param location Numeric value in string format.
 #' @param date A vector of Date values or YYYY-MM-DD strings.
 #' @param download_path The folder of downloading csv files.
@@ -141,7 +142,8 @@ download_csv_auto <- function(url, username, password, csv_position = NULL, loca
     choose_ele <- remDr$findElement("xpath", choose_item)
     click_browser_element(remDr, choose_ele, browser)
 
-    download_ele <- find_csv_report_link(remDr, csv_position)
+    download_ele <- find_csv_report_link(remDr, csv_position, found)
+    found <<- attr(download_ele, "xpath")
     click_browser_element(remDr, download_ele, browser)
 
     location_start <- "//*[@id=\"criteria\"]/report-selection-range/div/div/div/div[1]/input"
@@ -177,11 +179,15 @@ download_csv_auto <- function(url, username, password, csv_position = NULL, loca
     date_ele_end$sendKeysToElement(date_end_num)
 
     download_button <- "//*[@id=\"reports_download_csv_data\"]/div[4]/button"
+    # The 区域 report names its form differently.
+    download_button_any <- "(//*[starts-with(@id, \"reports_download\")]//button)[last()]"
 
-    download_button_ele <- remDr$findElement("xpath", download_button)
+    download_button_ele <- tryCatch(remDr$findElement("xpath", download_button),
+                                    error = function(error) remDr$findElement("xpath", download_button_any))
     click_browser_element(remDr, download_button_ele, browser)
   }
 
+  found <- NULL  # the menu item that worked, tried first next time
   empty <- logical()
   for (day in unique(date)) {
     for (station in unique(location)) {
@@ -204,20 +210,27 @@ download_csv_auto <- function(url, username, password, csv_position = NULL, loca
 }
 
 # The "下载CSV数据" report sits at a different position in the menu on each
-# station, so find it by its link text (or its DownloadCsvDataReport link target).
-# csv_position is only a fallback for pages where the text does not match.
-csv_report_xpath <- paste0(
-  "//*[@id=\"reports_page\"]//ol/li/a[",
-  "contains(normalize-space(.), \"\u4e0b\u8f7dCSV\u6570\u636e\")",
-  " or contains(@href, \"DownloadCsvDataReport\")]"
+# station, so find it by its link text. Some sites have "下载动物CSV数据" and
+# "下载区域CSV数据" instead; there the 区域 report is used. Link targets are tried
+# after the texts (for sites shown in another language). csv_position is only a
+# fallback for pages where none of these match.
+csv_report_link <- "//*[@id=\"reports_page\"]//ol/li/a"
+csv_report_xpath <- paste0(csv_report_link, "[normalize-space(.) = \"\u4e0b\u8f7dCSV\u6570\u636e\"]")
+csv_report_xpaths <- c(
+  csv_report_xpath,
+  paste0(csv_report_link, "[normalize-space(.) = \"\u4e0b\u8f7d\u533a\u57dfCSV\u6570\u636e\"]"),
+  paste0(csv_report_link, "[contains(@href, \"/DownloadCsvDataReport.\")]"),
+  paste0(csv_report_link, "[contains(@href, \"/DownloadLocationCsvDataReport.\")]")
 )
 
-find_csv_report_link <- function(remDr, csv_position = NULL) {
-  element <- tryCatch(remDr$findElement("xpath", csv_report_xpath), error = function(error) NULL)
-  if (!is.null(element)) return(element)
+find_csv_report_link <- function(remDr, csv_position = NULL, first = NULL) {
+  for (xpath in unique(c(first, csv_report_xpaths))) {
+    element <- tryCatch(remDr$findElement("xpath", xpath), error = function(error) NULL)
+    if (!is.null(element)) return(structure(element, xpath = xpath))
+  }
   if (is.null(csv_position)) {
-    stop("Could not find the CSV report menu item by its text. ",
-         "Set csv_position to its position in the report menu.", call. = FALSE)
+    stop("Could not find the \"\u4e0b\u8f7dCSV\u6570\u636e\" or \"\u4e0b\u8f7d\u533a\u57dfCSV\u6570\u636e\" ",
+         "menu item. Set csv_position to its position in the report menu.", call. = FALSE)
   }
   remDr$findElement("xpath", paste0(
     "//*[@id=\"reports_page\"]/div[2]/div/div[3]/ol/li[", csv_position, "]/a"
@@ -230,8 +243,12 @@ wait_for_browser_csv <- function(path, station, timeout = 120, poll_interval = 0
     files <- list.files(path, all.files = TRUE, no.. = TRUE, full.names = TRUE)
     csv <- files[grepl("\\.csv$", files, ignore.case = TRUE)]
     if (length(csv) && !any(grepl("\\.crdownload$", files, ignore.case = TRUE))) {
-      filename <- if (length(csv) == 1L) basename(csv) else ""
-      if (!grepl(paste0("location", station, "([^0-9]|$)"), filename, ignore.case = TRUE)) {
+      if (length(csv) != 1L) {
+        stop("The browser returned an unexpected or ambiguous CSV for station ", station, ".", call. = FALSE)
+      }
+      # The file name says which station it is (location606_...); the 区域 report may not say.
+      named <- regmatches(basename(csv), gregexpr("(?i)location[0-9]+", basename(csv), perl = TRUE))[[1L]]
+      if (length(named) && !(paste0("location", station) %in% tolower(named))) {
         stop("The browser returned an unexpected or ambiguous CSV for station ", station, ".", call. = FALSE)
       }
       return(csv)

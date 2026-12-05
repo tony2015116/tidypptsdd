@@ -1,5 +1,9 @@
 # tidypptsdd (development version)
 
+* `download_csv_auto()` also supports sites whose report menu has
+  "下载动物CSV数据" and "下载区域CSV数据" instead of "下载CSV数据": it opens
+  "下载区域CSV数据" (`DownloadLocationCsvDataReport`). The menu item that
+  worked is tried first for the next station and day.
 * `download_csv_auto()` finds the "下载CSV数据" report in the menu by its
   text, so `csv_position` is no longer required. `csv_position` is now
   optional and is used only when the menu item cannot be found by its text.
