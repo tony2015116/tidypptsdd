@@ -223,14 +223,13 @@ NEDAP_PASSWORD="your_password"</code></pre>
 <div class="section level2">
 <h2 id="四使用-chrome-或-edge-下载">四、使用 Chrome 或 Edge 下载<a class="anchor" aria-label="anchor" href="#%E5%9B%9B%E4%BD%BF%E7%94%A8-chrome-%E6%88%96-edge-%E4%B8%8B%E8%BD%BD"></a>
 </h2>
-<p>先启动所选浏览器的 WebDriver，再通过 <code>csv_position</code> 指定 CSV 报表在网页列表中的位置。示例使用第 1 项，请根据实际页面调整。</p>
+<p>先启动所选浏览器的 WebDriver。函数会按文字自动找到报表菜单中的“下载CSV数据”，不同测定站的菜单顺序不同也无需设置位置。若某个站点的菜单文字不同导致找不到，可再用 <code>csv_position</code> 指定它在菜单中的位置（如第 1 项填 <code>"1"</code>）作为备用。</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">driver_dir</span> <span class="op">&lt;-</span> <span class="st">"C:/webdriver"</span></span>
 <span><span class="fu"><a href="reference/connect_to_browser.html">connect_to_browser</a></span><span class="op">(</span>dest_dir <span class="op">=</span> <span class="va">driver_dir</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/download_csv_auto.html">download_csv_auto</a></span><span class="op">(</span></span>
 <span>  url <span class="op">=</span> <span class="va">url</span>, username <span class="op">=</span> <span class="va">username</span>, password <span class="op">=</span> <span class="va">password</span>,</span>
-<span>  csv_position <span class="op">=</span> <span class="st">"1"</span>,</span>
 <span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"606"</span>, <span class="st">"608"</span><span class="op">)</span>,</span>
 <span>  date <span class="op">=</span> <span class="st">"2024-02-18"</span>,</span>
 <span>  download_path <span class="op">=</span> <span class="va">download_path</span></span>
@@ -241,7 +240,6 @@ NEDAP_PASSWORD="your_password"</code></pre>
 <span></span>
 <span><span class="fu"><a href="reference/download_csv_auto.html">download_csv_auto</a></span><span class="op">(</span></span>
 <span>  url <span class="op">=</span> <span class="va">url</span>, username <span class="op">=</span> <span class="va">username</span>, password <span class="op">=</span> <span class="va">password</span>,</span>
-<span>  csv_position <span class="op">=</span> <span class="st">"1"</span>,</span>
 <span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"606"</span>, <span class="st">"608"</span><span class="op">)</span>,</span>
 <span>  date <span class="op">=</span> <span class="st">"2024-02-18"</span>,</span>
 <span>  download_path <span class="op">=</span> <span class="va">download_path</span>,</span>
@@ -269,7 +267,7 @@ NEDAP_PASSWORD="your_password"</code></pre>
 <span>  startdate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.Date</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span>, <span class="st">"%Y/%m/%d"</span><span class="op">)</span>,</span>
 <span>  rscript_args <span class="op">=</span> <span class="va">task_args</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>若需通过浏览器定时下载，改用 <code><a href="reference/download_csv_schedule.html">download_csv_schedule()</a></code>，并将参数列表设为 <code>c(task_args, list(csv_position = "1"))</code>。使用 Edge 时，将列表设为 <code>c(task_args, list(csv_position = "1", browser = "edge"))</code>。任务运行时，所选浏览器的 WebDriver 服务需要已启动。</p>
+<p>若需通过浏览器定时下载，改用 <code><a href="reference/download_csv_schedule.html">download_csv_schedule()</a></code>，参数列表可直接使用 <code>task_args</code>，如需备用位置可加上 <code>csv_position</code>。使用 Edge 时，将列表设为 <code>c(task_args, list(browser = "edge"))</code>。任务运行时，所选浏览器的 WebDriver 服务需要已启动。</p>
 <ul>
 <li>
 <strong>密码</strong>由任务执行账户在运行时读取。<code>password_env</code> 填变量名。可在该账户的 <code>.Renviron</code> 中配置，或为该账户设置 Windows 环境变量。</li>
@@ -309,7 +307,7 @@ NEDAP_PASSWORD="your_password"</code></pre>
 </tr>
 <tr>
 <td>浏览器下载超时</td>
-<td>检查所选浏览器、对应的 WebDriver 服务，以及 <code>csv_position</code> 对应的报表。</td>
+<td>检查所选浏览器、对应的 WebDriver 服务，以及报表菜单中是否有“下载CSV数据”。菜单文字不同时，用 <code>csv_position</code> 指定位置。</td>
 </tr>
 <tr>
 <td>手动下载成功，定时任务失败</td>

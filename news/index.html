@@ -81,6 +81,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="page-header" data-toc-text="development version" id="tidypptsdd-development-version">tidypptsdd (development version)<a class="anchor" aria-label="anchor" href="#tidypptsdd-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/download_csv_auto.html">download_csv_auto()</a></code> finds the “下载CSV数据” report in the menu by its text, so <code>csv_position</code> is no longer required. <code>csv_position</code> is now optional and is used only when the menu item cannot be found by its text. <code><a href="../reference/download_csv_schedule.html">download_csv_schedule()</a></code> no longer requires <code>csv_position</code> either.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="page-header" data-toc-text="0.1.8" id="tidypptsdd-018">tidypptsdd 0.1.8<a class="anchor" aria-label="anchor" href="#tidypptsdd-018"></a></h2>
 <ul><li>Renamed the package from <code>pptsdd</code> to <code>tidypptsdd</code>. Function names and arguments are unchanged. Scheduled tasks created by <code>pptsdd</code> call <code>pptsdd::</code> and must be created again with <code>tidypptsdd</code>.</li>
 <li>Chrome downloads use the W3C WebDriver client through ChromeDriver (<code>wdauto</code> &gt;= 0.2.0), so RSelenium and Java are no longer required.</li>

@@ -228,16 +228,17 @@ strings; dates can be <code>Date</code> values or
 <div class="section level2">
 <h2 id="download-through-chrome-or-edge">Download through Chrome or Edge<a class="anchor" aria-label="anchor" href="#download-through-chrome-or-edge"></a>
 </h2>
-<p>Start the WebDriver service for the browser, then give the position
-of the CSV report in the website’s report list with
-<code>csv_position</code>.</p>
+<p>Start the WebDriver service for the browser. The function finds the
+“下载CSV数据” (Download CSV data) report in the menu by its text, so it
+works whatever the report’s position on each station. If a station’s
+menu uses different text, give the report’s position with
+<code>csv_position</code> as a fallback.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">driver_dir</span> <span class="op">&lt;-</span> <span class="st">"C:/webdriver"</span></span>
 <span><span class="fu"><a href="../reference/connect_to_browser.html">connect_to_browser</a></span><span class="op">(</span>dest_dir <span class="op">=</span> <span class="va">driver_dir</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/download_csv_auto.html">download_csv_auto</a></span><span class="op">(</span></span>
 <span>  url <span class="op">=</span> <span class="va">url</span>, username <span class="op">=</span> <span class="va">username</span>, password <span class="op">=</span> <span class="va">password</span>,</span>
-<span>  csv_position <span class="op">=</span> <span class="st">"1"</span>,</span>
 <span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"606"</span>, <span class="st">"608"</span><span class="op">)</span>,</span>
 <span>  date <span class="op">=</span> <span class="st">"2024-02-18"</span>,</span>
 <span>  download_path <span class="op">=</span> <span class="va">download_path</span></span>
@@ -276,9 +277,8 @@ of the Windows regional settings; the example uses year/month/day.</p>
 <code>password_env</code> when it runs, so set it for the account that
 runs the task.</li>
 <li>For browser downloads use <code><a href="../reference/download_csv_schedule.html">download_csv_schedule()</a></code> with
-<code>c(task_args, list(csv_position = "1"))</code>, and add
-<code>browser = "edge"</code> for Edge. The WebDriver service must be
-running.</li>
+<code>task_args</code>, and add <code>browser = "edge"</code> for Edge.
+The WebDriver service must be running.</li>
 <li>Logs are written to <code>C:/Temp/tidypptsdd/</code>. Delete the
 task with
 <code>taskscheduleR::taskscheduler_delete("nedap_csv_daily")</code>.</li>
@@ -315,8 +315,8 @@ same report by hand in a browser.</td>
 </tr>
 <tr class="odd">
 <td>Browser downloads time out</td>
-<td>The browser, its WebDriver service, and the report at
-<code>csv_position</code>.</td>
+<td>The browser, its WebDriver service, and whether the report menu has
+“下载CSV数据”. Set <code>csv_position</code> if its text differs.</td>
 </tr>
 <tr class="even">
 <td>Works by hand, fails as a task</td>
