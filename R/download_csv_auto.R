@@ -116,12 +116,12 @@ download_csv_auto <- function(url, username, password, csv_position = NULL, loca
 }
 
 # The "下载CSV数据" report sits at a different position in the menu on each
-# station, so find it by its link text (or its download_csv_data link target).
+# station, so find it by its link text (or its DownloadCsvDataReport link target).
 # csv_position is only a fallback for pages where the text does not match.
 csv_report_xpath <- paste0(
   "//*[@id=\"reports_page\"]//ol/li/a[",
   "contains(normalize-space(.), \"\u4e0b\u8f7dCSV\u6570\u636e\")",
-  " or contains(@href, \"download_csv_data\")]"
+  " or contains(@href, \"DownloadCsvDataReport\")]"
 )
 
 find_csv_report_link <- function(remDr, csv_position = NULL) {
